@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "OpenIDEA",
-  "version": "0.1.62",
-  "identifier": "ai.l0ng.openidea",
+  "productName": "AutoPy Studio",
+  "version": "0.1.0",
+  "identifier": "dev.autopy.studio",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:1420",
@@ -14,7 +14,7 @@
       {
         "label": "main",
         "create": false,
-        "title": "OpenIDEA",
+        "title": "AutoPy Studio",
         "width": 1440,
         "height": 900,
         "minWidth": 400,
@@ -26,29 +26,27 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' asset: data: blob: http: https:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src ipc: http://ipc.localhost; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; frame-src http://127.0.0.1:* openidea-plugin: http://openidea-plugin.localhost; frame-ancestors 'none'; base-uri 'self'; form-action 'none'"
+      "csp": "default-src 'self'; img-src 'self' asset: data: blob: http: https:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src ipc: http://ipc.localhost http://127.0.0.1:*; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; frame-src http://127.0.0.1:* openidea-plugin: http://openidea-plugin.localhost; frame-ancestors 'none'; base-uri 'self'; form-action 'none'"
     }
   },
   "bundle": {
     "active": true,
     "targets": "all",
-    "createUpdaterArtifacts": true,
+    "createUpdaterArtifacts": false,
+    "resources": {
+      "resources/": ""
+    },
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
     "category": "DeveloperTool",
-    "copyright": "Copyright © 2026 OpenIDEA contributors",
+    "copyright": "Copyright © 2026 AutoPy Studio / OpenIDEA contributors",
     "license": "Apache-2.0",
-    "shortDescription": "An open-source IDE inspired by IntelliJ IDEA",
-    "longDescription": "OpenIDEA is an open-source IDE inspired by IntelliJ IDEA. Not affiliated with JetBrains.",
+    "shortDescription": "AutoPy Studio — Android Python automation IDE based on OpenIDEA",
+    "longDescription": "AutoPy Studio is an Android Python automation IDE built on OpenIDEA (Apache-2.0), featuring zero-SDK commercial APK packing, vision/dotocr assistant, UI inspector, and live device runner.",
     "macOS": {
       "entitlements": "./Entitlements.plist",
       "minimumSystemVersion": "11.0"
     }
   },
-  "mainBinaryName": "openidea",
-  "plugins": {
-    "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDFCOUU0MUFFOUY4NzZCNkQKUldSdGE0ZWZya0dlRzNnRFJUR2loUVdNZ1BmamxkNzFoaWNPUTBsRmI0cjhxZFRqQURybkMwakEK",
-      "endpoints": ["https://github.com/l0ng-ai/openidea/releases/latest/download/latest.json"]
-    }
-  }
+  "mainBinaryName": "autopy-studio",
+  "plugins": {}
 }

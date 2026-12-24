@@ -1,0 +1,288 @@
+name: AutoPy Studio CI & Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      toolchain_tag:
+        description: "AutoPy toolchain release tag in xiong421/autopy-ide"
+        required: false
+        type: string
+        default: "toolchain-v0.1.0"
+      all_platforms:
+        description: "Build Windows + macOS + Linux installers (false = Windows x64 fast build)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: autopy-studio-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TOOLCHAIN_TAG: ${{ inputs.toolchain_tag || 'toolchain-v0.1.0' }}
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  verify-frontend:
+    name: Frontend Typecheck, Tests & Production Bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Run AutoPy & security/layer unit tests
+        run: pnpm vitest run src/features/autopy src/platform/appCsp.test.ts src/platform/layerBoundaries.test.ts
+      - name: Build production frontend (tsc + vite + webkit check)
+        run: pnpm build
+
+  build-studio:
+    name: Build AutoPy Studio (${{ matrix.label }})
+    needs: verify-frontend
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: windows-x86_64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            toolchain_asset: autopy-toolchain-windows-x86_64.zip
+            pt_url: https://dl.google.com/android/repository/platform-tools-latest-windows.zip
+            always_run: true
+          - label: macos-aarch64
+            os: macos-latest
+            target: aarch64-apple-darwin
+            toolchain_asset: autopy-toolchain-macos-aarch64.zip
+            pt_url: https://dl.google.com/android/repository/platform-tools-latest-darwin.zip
+            always_run: false
+          - label: linux-x86_64
+            os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            toolchain_asset: autopy-toolchain-linux-x86_64.zip
+            pt_url: https://dl.google.com/android/repository/platform-tools-latest-linux.zip
+            always_run: false
+    steps:
+      - name: Skip non-Windows targets on non-tag push unless all_platforms=true
+        id: gate
+        shell: bash
+        run: |
+          if [[ "${{ matrix.always_run }}" == "true" || "${{ startsWith(github.ref, 'refs/tags/v') }}" == "true" || "${{ inputs.all_platforms }}" == "true" ]]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+
+      - uses: pnpm/action-setup@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.run == 'true'
+        with:
+          python-version: "3.12"
+
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.gate.outputs.run == 'true'
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        if: steps.gate.outputs.run == 'true'
+        with:
+          key: autopy-studio-${{ matrix.target }}
+          cache-on-failure: true
+
+      - name: Install Linux WebKitGTK dependencies
+        if: steps.gate.outputs.run == 'true' && runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf
+
+      - name: Install JS dependencies
+        if: steps.gate.outputs.run == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Assemble AutoPy toolchain & minimal ADB into src-tauri/resources
+        if: steps.gate.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          rm -rf src-tauri/resources/autopy src-tauri/resources/autopy-docs src-tauri/resources/bundled-skills
+          mkdir -p src-tauri/resources/autopy/platform-tools tmp_stage
+
+          echo "[AutoPy Studio] Downloading ${{ matrix.toolchain_asset }} from ${{ env.TOOLCHAIN_TAG }}..."
+          gh release download "${{ env.TOOLCHAIN_TAG }}" \
+            --repo "${{ github.repository }}" \
+            --pattern "${{ matrix.toolchain_asset }}" \
+            --dir tmp_stage
+          python3 -c '
+          import zipfile, sys
+          with zipfile.ZipFile(sys.argv[1]) as zf:
+              zf.extractall("src-tauri/resources")
+          ' "tmp_stage/${{ matrix.toolchain_asset }}"
+
+          echo "[AutoPy Studio] Downloading minimal Android platform-tools (adb only)..."
+          curl -fsSL "${{ matrix.pt_url }}" -o tmp_stage/platform-tools.zip
+          python3 -c '
+          import os, zipfile, sys
+          wanted = {"platform-tools/adb", "platform-tools/adb.exe", "platform-tools/AdbWinApi.dll", "platform-tools/AdbWinUsbApi.dll"}
+          with zipfile.ZipFile(sys.argv[1]) as zf:
+              for info in zf.infolist():
+                  if info.filename in wanted:
+                      dst = os.path.join("src-tauri/resources/autopy/platform-tools", os.path.basename(info.filename))
+                      with zf.open(info) as src, open(dst, "wb") as out:
+                          out.write(src.read())
+                      if not dst.endswith(".dll"):
+                          os.chmod(dst, 0o755)
+          ' tmp_stage/platform-tools.zip
+
+          if [[ "$RUNNER_OS" != "Windows" ]]; then
+            chmod +x src-tauri/resources/autopy/bin/* src-tauri/resources/autopy/platform-tools/adb || true
+          fi
+
+          python3 - <<'PYEOF'
+          import hashlib, json
+          from pathlib import Path
+          root = Path("src-tauri/resources")
+          files = {}
+          for p in sorted(root.rglob("*")):
+              if p.is_file() and p.name != "toolchains.json" and p.name != ".keep":
+                  rel = p.relative_to(root).as_posix()
+                  files[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
+          meta = {
+              "schemaVersion": 1,
+              "product": "AutoPy Studio",
+              "toolchainTag": "${{ env.TOOLCHAIN_TAG }}",
+              "platform": "${{ matrix.label }}",
+              "fileCount": len(files),
+              "files": files,
+          }
+          (root / "toolchains.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          total_mb = sum(p.stat().st_size for p in root.rglob("*") if p.is_file()) / (1024 * 1024)
+          print(f"[AutoPy Studio] Assembled {len(files)} resource files ({total_mb:.2f} MB total)")
+          PYEOF
+          rm -rf tmp_stage
+
+      - name: Run AutoPy Rust bridge & skill tests
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          cargo test -p openidea --lib commands::autopy
+          cargo test -p openidea --test blocking_commands
+          cargo test -p ide-agent skills
+
+      - name: Hide mobile/tauri.conf.json so Tauri picks src-tauri/tauri.conf.json
+        if: steps.gate.outputs.run == 'true'
+        shell: bash
+        run: rm -f mobile/tauri.conf.json
+
+      - name: Build AutoPy Studio installers (Tauri v2)
+        if: steps.gate.outputs.run == 'true'
+        env:
+          OPENIDEA_BUILD: ${{ github.sha }}
+          OPENIDEA_CLOUD_URL: ""
+        run: pnpm tauri build --target ${{ matrix.target }}
+
+      - name: Package self-contained Windows portable zip & verify bundle layout
+        if: steps.gate.outputs.run == 'true' && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $relDir = "target/${{ matrix.target }}/release"
+          $outDir = "dist-studio/${{ matrix.label }}"
+          $portStage = "tmp_portable/AutoPy-Studio"
+          New-Item -ItemType Directory -Force -Path $outDir, $portStage | Out-Null
+
+          Copy-Item "$relDir/autopy-studio.exe" "$portStage/autopy-studio.exe"
+          if (Test-Path "$relDir/WebView2Loader.dll") {
+            Copy-Item "$relDir/WebView2Loader.dll" "$portStage/WebView2Loader.dll"
+          }
+          Copy-Item -Recurse "src-tauri/resources/autopy" "$portStage/autopy"
+          Copy-Item -Recurse "src-tauri/resources/autopy-docs" "$portStage/autopy-docs"
+          Copy-Item -Recurse "src-tauri/resources/bundled-skills" "$portStage/bundled-skills"
+          Copy-Item "src-tauri/resources/toolchains.json" "$portStage/toolchains.json"
+
+          # 校验关键内置组件全部到位
+          foreach ($req in @(
+            "$portStage/autopy-studio.exe",
+            "$portStage/autopy/bin/autopy-dev.exe",
+            "$portStage/autopy/bin/autopy-pack.exe",
+            "$portStage/autopy/platform-tools/adb.exe",
+            "$portStage/autopy/runtime/autopy-arm64-v8a",
+            "$portStage/autopy/runtime/autopy-template.apk",
+            "$portStage/autopy/runtime/shell.dex",
+            "$portStage/autopy-docs/index.json",
+            "$portStage/bundled-skills/autopy/SKILL.md"
+          )) {
+            if (-not (Test-Path $req)) { throw "Missing bundled asset: $req" }
+          }
+
+          $portZip = "$outDir/AutoPy-Studio_0.1.0_windows-x64-portable.zip"
+          Compress-Archive -Path "$portStage/*" -DestinationPath $portZip -Force
+
+          # 复制 NSIS / MSI 安装包
+          Get-ChildItem "$relDir/bundle/nsis/*.exe" -ErrorAction SilentlyContinue | Copy-Item -Destination $outDir
+          Get-ChildItem "$relDir/bundle/msi/*.msi" -ErrorAction SilentlyContinue | Copy-Item -Destination $outDir
+
+          Get-ChildItem $outDir | Select-Object Name, @{N='SizeMB';E={[math]::Round($_.Length/1MB,2)}} | Format-Table -AutoSize
+
+      - name: Collect Unix installers
+        if: steps.gate.outputs.run == 'true' && runner.os != 'Windows'
+        shell: bash
+        run: |
+          mkdir -p dist-studio/${{ matrix.label }}
+          cp target/${{ matrix.target }}/release/bundle/dmg/*.dmg dist-studio/${{ matrix.label }}/ 2>/dev/null || true
+          cp target/${{ matrix.target }}/release/bundle/deb/*.deb dist-studio/${{ matrix.label }}/ 2>/dev/null || true
+          cp target/${{ matrix.target }}/release/bundle/appimage/*.AppImage dist-studio/${{ matrix.label }}/ 2>/dev/null || true
+          ls -lh dist-studio/${{ matrix.label }}
+
+      - name: Upload AutoPy Studio installers (${{ matrix.label }})
+        if: steps.gate.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: autopy-studio-${{ matrix.label }}
+          path: dist-studio/${{ matrix.label }}/*
+          retention-days: 30
+
+      - name: Publish to GitHub Release on v* tag
+        if: steps.gate.outputs.run == 'true' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist-studio/${{ matrix.label }}/* --clobber
+          else
+            gh release create "$TAG" dist-studio/${{ matrix.label }}/* --title "AutoPy Studio $TAG" --notes "AutoPy Studio — Android Python automation IDE based on OpenIDEA (Apache-2.0)."
+          fi

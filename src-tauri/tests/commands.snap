@@ -202,6 +202,8 @@ assembly_decompile                           always             project_host bin
 assembly_members                             always             project_host bindings async
 assembly_probe                               always             project_host bindings async
 assembly_types                               always             project_host bindings async
+autopy_daemon_info                           always             desktop      bindings async
+autopy_stop_daemon                           always             desktop      bindings async
 build_compile_file                           trusted            project_host bindings async
 build_dotnet_command                         trusted            project_host bindings async
 build_dotnet_ef                              trusted            project_host bindings async

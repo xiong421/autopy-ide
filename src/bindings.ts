@@ -635,6 +635,10 @@ export const commands = {
 	assemblyProbe: (path: string) => typedError<boolean, IdeError>(__TAURI_INVOKE("assembly_probe", { path })),
 	/**  The types of the assembly at `path`. Cancel with `cancel_request(request)`. */
 	assemblyTypes: (request: RequestId, path: string) => typedError<AssemblyType[], IdeError>(__TAURI_INVOKE("assembly_types", { request, path })),
+	/**  返回并按需懒启动本地 `autopy-dev serve` 调试服务连接信息。 */
+	autopyDaemonInfo: () => typedError<AutoPyDaemonInfo, IdeError>(__TAURI_INVOKE("autopy_daemon_info")),
+	/**  主动停止本地 `autopy-dev serve` 调试服务。 */
+	autopyStopDaemon: () => typedError<boolean, IdeError>(__TAURI_INVOKE("autopy_stop_daemon")),
 	/**
 	 *  Build › Recompile: compiles one Java source file with `javac`, streaming the
 	 *  console and messages on `on_event`; cancellable with `cancel_request(request)`.
@@ -7701,6 +7705,15 @@ export type AssemblyMember = {
 	/**  The metadata name; constructors are `.ctor` / `.cctor`. */
 	name: string,
 	kind: MemberKind,
+};
+
+export type AutoPyDaemonInfo = {
+	baseUrl: string,
+	token: string,
+	resourceRoot: string | null,
+	binPath: string | null,
+	docsDir: string | null,
+	skillsDir: string | null,
 };
 
 /**  A type an assembly defines, or forwards to another assembly. */

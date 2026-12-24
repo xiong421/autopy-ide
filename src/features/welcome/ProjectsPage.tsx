@@ -34,10 +34,18 @@ function HeaderButtons() {
   const canRemote = useActions((s) => s.actions.has("remote.connect"));
   const opening = useProject((s) => s.opening);
   const canCreate = useActions((s) => s.actions.has("file.newProject"));
+  const canCreateAutoPy = useActions((s) => s.actions.has("autopy.newProject"));
   const openKey = shortcutLabel("file.openProject");
   const [moreOpen, setMoreOpen] = useState(false);
   const more = useRef<HTMLButtonElement>(null);
   const primary = [
+    {
+      id: "autopy.newProject",
+      label: "新建 AutoPy 项目",
+      icon: "project-android",
+      available: canCreateAutoPy,
+      disabled: opening,
+    },
     { id: "file.newProject", label: "New Project", icon: "plus", available: canCreate, disabled: opening },
     {
       id: "file.openProject",

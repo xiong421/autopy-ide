@@ -10,6 +10,7 @@
 pub mod account;
 pub mod android;
 pub mod app;
+pub mod autopy;
 pub mod caches;
 pub mod clipboard;
 pub mod db;
@@ -193,6 +194,7 @@ fn catalogue() -> (tauri_specta::Commands<tauri::Wry>, Vec<Command>) {
         desktop account;
         desktop android;
         desktop app;
+        desktop autopy;
         desktop caches;
         desktop clipboard;
         desktop db;

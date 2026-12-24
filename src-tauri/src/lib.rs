@@ -145,6 +145,7 @@ pub fn run() {
         }
         Err(error) => tracing::error!("{error}"),
     }
+    commands::autopy::init_bundled_env();
     if let Some(refresh) = refresh_shell_path {
         refresh();
     }
@@ -442,6 +443,7 @@ pub fn run() {
             tracing::info!(?code, "exit requested");
         }
         if let tauri::RunEvent::Exit = event {
+            commands::autopy::stop_daemon_on_exit();
             #[cfg(not(target_os = "linux"))]
             windows::flush_auxiliary_geometry(app);
             let restart = app.try_state::<WindowsState>().is_some_and(|w| w.restart_requested());

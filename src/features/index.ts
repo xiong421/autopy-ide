@@ -83,6 +83,7 @@ const deferred: Feature[] = [
   { name: "css-shorthand", load: () => import("./css-shorthand") },
   { name: "profiler", load: () => import("./profiler") },
   { name: "logcat", load: () => import("./logcat") },
+  { name: "autopy", load: () => import("./autopy") },
   { name: "android-preview", load: () => import("./android-preview") },
   { name: "build-tools", load: () => import("./build-tools") },
   { name: "build", load: () => import("./build") },

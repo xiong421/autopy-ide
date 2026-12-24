@@ -186,6 +186,31 @@ const HOME_ROOTS: &[(&str, AgentSkillSource)] = &[
     (".cursor/skills", AgentSkillSource::CursorUser),
 ];
 
+/// 安装包内置技能目录（如 AutoPy Studio 预装的 `bundled-skills/autopy`）。
+fn bundled_skill_roots() -> Vec<PathBuf> {
+    let mut dirs = Vec::new();
+    if let Some(env_dir) = std::env::var_os("OPENIDEA_BUNDLED_SKILLS") {
+        let p = PathBuf::from(env_dir);
+        if p.is_dir() {
+            dirs.push(p);
+        }
+    }
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(exe_dir) = exe.parent()
+    {
+        for cand in [
+            exe_dir.join("bundled-skills"),
+            exe_dir.join("resources").join("bundled-skills"),
+            exe_dir.join("..").join("Resources").join("bundled-skills"),
+        ] {
+            if cand.is_dir() {
+                dirs.push(cand);
+            }
+        }
+    }
+    dirs
+}
+
 /// Every skill found under `workspace` (a project, scanned even for a worktree task, whose
 /// checkout lacks untracked skills) and `home`, in source precedence order, symlinked
 /// duplicates collapsed by canonical path: the first of a path wins, and so does the first
@@ -275,6 +300,9 @@ pub fn discover_skills_with_indexed_files(
     }
     if let Some(home) = home {
         roots.extend(HOME_ROOTS.iter().map(|(rel, source)| (home.join(rel), *source)));
+    }
+    for bundled in bundled_skill_roots() {
+        roots.push((bundled, AgentSkillSource::User));
     }
     let mut push_skill = |skill: AgentSkill| {
         let path = ide_core::canonicalize(&skill.path.0).unwrap_or_else(|_| skill.path.0.clone());
