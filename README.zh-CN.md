@@ -1,109 +1,52 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="src-tauri/icons/source/openidea-wordmark-dark.svg">
-    <img src="src-tauri/icons/source/openidea-wordmark.svg" alt="OpenIDEA" height="56">
-  </picture>
-</p>
+# AutoPy Studio
 
-<p align="center">
-  你熟悉的 IDE，用 Rust 重新打造。
-</p>
+**AutoPy Studio** 是面向 **AutoPy**（纯 Rust + PocketPy Android 自动化与云控引擎）的一站式桌面开发 IDE，同时作为 **AutoPy 全系编译成品的 GitHub 公开下载镜像库**。
 
-<p align="center">
-  <a href="README.md">English</a> · 简体中文 · <a href="README.tr.md">Türkçe</a> · <a href="README.az.md">Azərbaycanca</a> · <a href="README.ru.md">Русский</a> · <a href="README.ja.md">日本語</a> · <a href="README.ar.md">العربية</a>
-</p>
+- 官网与在线文档：https://autopy.dxgame.site
+- 官网高速直链下载：https://autopy.dxgame.site/downloads
+- GitHub 备用高速下载：https://github.com/xiong421/autopy-ide/releases/latest
 
-<p align="center">
-  <a href="https://github.com/l0ng-ai/openidea/releases/latest"><b>下载</b></a>
-  &nbsp;·&nbsp;
-  <a href="https://openidea.sh/zh">官网</a>
-  &nbsp;·&nbsp;
-  <a href="https://openidea.sh/zh/introduction">文档</a>
-  &nbsp;·&nbsp;
-  <a href="#性能对比">性能对比</a>
-  &nbsp;·&nbsp;
-  <a href="#插件">插件</a>
-  &nbsp;·&nbsp;
-  <a href="#社区">社区</a>
-  &nbsp;·&nbsp;
-  <a href="#赞助">赞助</a>
-</p>
+> 全系桌面 IDE、Android 运行库、SDK 声明桩、零 SDK 打包器与 2H2G 云端网关均 **永久免费**（免注册码 · 无会员 · 无按机收费）。官网直链与本仓库 Releases 文件字节级一致，SHA-256 校验完全相同，请按自身网络环境自由选择更快的通道。
 
-https://github.com/user-attachments/assets/234dd54c-1255-4b3a-b35c-533d78d737c0
+---
 
-OpenIDEA 把 IntelliJ IDEA 的使用方式（快捷键、工具窗口、随处搜索的习惯）带到一个以 Rust
-为核心的原生桌面应用里。
+## 核心特性
 
-编辑器、代码洞察、调试器、Git、终端、数据库客户端和 HTTP 客户端，支持 60 多种语言。
-提供 macOS、Windows 和 Linux 版本。
+1. **极致轻量，开箱即用**：Windows x64 安装版仅 **94.3 MB**（绿色便携版 **141.7 MB**），内置精简 ADB、`autopy-dev` 调试引擎、`autopy-pack` 打包器、Android `arm64-v8a`/`x86_64` 运行库、公开版原生 APK 模板、14 模块中文文档与内置 AI 技能；**无需安装 Android SDK、NDK、JDK 或 Go 环境**。
+2. **ADB 真机秒跑与报错跳行日志**：顶部工具栏一键选设备、支持无线 ADB 连接、增量部署运行时与资源、实时流式日志输出，点击 Python 报错行号直接定位源码。
+3. **同源零误差图色、找图与点阵字库助手**：直接调用与手机端同源的纯 Rust `autopy-vision` 视觉引擎（支持 9×9 像素放大镜、多点找色/比色实测、框选裁图与左上角透明键找图、大漠/AutoGo 兼容点阵字库提取与识别），开发期实测结果与真机 100% 一致。
+4. **原生 `uiacc` 控件树检查器**：优先通过 AutoPy 原生 `uiacc` 探针高速抓取控件树（支持 `uiautomator` 自动降级），点击截屏直接反选节点，自动生成并校验唯一链式选择器代码。
+5. **2 秒零环境本地自签 APK 打包**：可视化编辑 `autopy.toml`，2 秒改包名、中文应用名与图标并完成纯 Rust APK Signature Scheme v2 本地自签（产物约 `850 KB`，0 个第三方 `.so`），支持脱机动态 `op_map[256]` 保护或云端 Ed25519 公钥钉扎验卡保护。
+6. **内置 14 模块中文 API 文档与 AI 编程技能**：右侧栏即时检索 300 个 `autopy.*` 接口并一键插入编辑器；内置 AI Agent 开箱自动加载 `autopy` 技能，可直接辅助写脚本、抓屏、看控件树并真机运行验证。
 
-在 macOS 上也可以用 Homebrew 安装：
+---
 
-```bash
-brew install --cask l0ng-ai/tap/openidea
-```
+## 全系成品下载（v0.1.0）
 
-## 项目赞助商
+| 成品 | 文件名 | 体积 | 站内直链 | GitHub 备用 |
+| :--- | :--- | ---: | :---: | :---: |
+| **AutoPy Studio 桌面 IDE（Win x64 安装版）** | `AutoPy.Studio_0.1.0_x64-setup.exe` | 94.32 MB | [直链](https://autopy.dxgame.site/downloads/AutoPy.Studio_0.1.0_x64-setup.exe) | [GitHub](https://github.com/xiong421/autopy-ide/releases/download/v0.1.0/AutoPy.Studio_0.1.0_x64-setup.exe) |
+| **AutoPy Studio 桌面 IDE（Win x64 便携版）** | `AutoPy-Studio_0.1.0_windows-x64-portable.zip` | 141.67 MB | [直链](https://autopy.dxgame.site/downloads/AutoPy-Studio_0.1.0_windows-x64-portable.zip) | [GitHub](https://github.com/xiong421/autopy-ide/releases/download/v0.1.0/AutoPy-Studio_0.1.0_windows-x64-portable.zip) |
+| **Python SDK 声明桩、中文文档与 AI 技能** | `autopy-sdk-examples-v0.1.0.zip` | 89.1 KB | [直链](https://autopy.dxgame.site/downloads/autopy-sdk-examples-v0.1.0.zip) | [GitHub](https://github.com/xiong421/autopy-ide/releases/download/v0.1.0/autopy-sdk-examples-v0.1.0.zip) |
+| **Android 运行库与公开版原生 APK 模板** | `autopy-android-runtime-v0.1.0.zip` | 2.67 MB | [直链](https://autopy.dxgame.site/downloads/autopy-android-runtime-v0.1.0.zip) | [GitHub](https://github.com/xiong421/autopy-ide/releases/download/v0.1.0/autopy-android-runtime-v0.1.0.zip) |
+| **零 SDK 打包器 + `autopy-dev`（Win x64）** | `autopy-pack-windows-x86_64-v0.1.0.zip` | 1.36 MB | [直链](https://autopy.dxgame.site/downloads/autopy-pack-windows-x86_64-v0.1.0.zip) | [GitHub](https://github.com/xiong421/autopy-ide/releases/download/v0.1.0/autopy-pack-windows-x86_64-v0.1.0.zip) |
+| **2H2G 高并发云端网关 + 工具包（Linux x64）** | `autopy-gateway-linux-x86_64-v0.1.0.zip` | 2.39 MB | [直链](https://autopy.dxgame.site/downloads/autopy-gateway-linux-x86_64-v0.1.0.zip) | [GitHub](https://github.com/xiong421/autopy-ide/releases/download/v0.1.0/autopy-gateway-linux-x86_64-v0.1.0.zip) |
+| **零 SDK 打包器 + `autopy-dev`（macOS arm64）** | `autopy-pack-macos-aarch64-v0.1.0.zip` | 1.35 MB | [直链](https://autopy.dxgame.site/downloads/autopy-pack-macos-aarch64-v0.1.0.zip) | [GitHub](https://github.com/xiong421/autopy-ide/releases/download/v0.1.0/autopy-pack-macos-aarch64-v0.1.0.zip) |
 
-<table>
-  <tr>
-    <td width="180" align="center"><a href="https://openidea.hualong-ai.com/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/hualong-dark.png"><img src=".github/assets/hualong.png" alt="华龙算力" width="120"></picture></a></td>
-    <td>感谢 <strong>华龙算力（HuaLongAI）</strong> 赞助本项目！<br>华龙算力是一家稳定、高效的 API 中转服务商，主营 Codex、DeepSeek 与 Claude 系列模型。100% 官方源直供，不掺假，平均 SLA 高于 99.2%。计费透明，Token 级账单可逐笔核验，支持企业合同与发票。 <a href="https://openidea.hualong-ai.com/">通过 OpenIDEA 专属链接注册，即可获赠 2 美元使用额度。</a></td>
-  </tr>
-</table>
+完整 SHA-256 哈希与 PowerShell 一键校验命令请前往 [官网下载中心](https://autopy.dxgame.site/downloads) 查看。
 
-## 性能对比
+---
 
-在缓存已预热的情况下打开 [freqtrade](https://github.com/freqtrade/freqtrade)（Python，约 770 个文件），
-取 5 次运行的中位数：
+## 快速上手
 
-|                       | OpenIDEA       | IntelliJ IDEA 2026.2.3 |
-| --------------------- | -------------- | ---------------------- |
-| 显示项目窗口          | **0.9 s**      | 3.1 s                  |
-| 就绪（CPU 平稳）      | **1.1 s**      | 13.2 s                 |
-| 内存（USS，所有进程） | **169 MB**     | 2011 MB                |
-| 就绪前消耗的 CPU 时间 | **2.4 s**      | 47.9 s                 |
-| 空闲 CPU              | 单核的 **4 %** | 单核的 7 %             |
-| 退出                  | **0.3 s**      | 5.9 s                  |
+1. 下载并安装 **AutoPy Studio**（或解压便携版双击 `autopy-studio.exe`）。
+2. 在欢迎页点击 **「新建 AutoPy 项目」** 选择空目录，自动生成 `autopy.toml`、`main.py` 与完整 `.pyi` 补全环境。
+3. 连接开启 USB 调试的 Android 真机或模拟器，点击顶部 **「运行」** 即可 2 秒热跑并在底部查看实时日志。
+4. 使用右侧 **「AutoPy 图色」**、**「AutoPy 控件树」**、**「AutoPy 打包」** 与 **「AutoPy 文档」** 完成脚本开发与免费自签 APK 打包。
 
-测试使用 `main` 分支的 OpenIDEA release 构建，以及默认设置和插件的 IDEA，环境为 Windows 11、
-32 核 AMD、62 GB 内存。IDEA 对 Python 的分析更深入，所以两边的“就绪”并不代表完成了同样多的工作。
-两者都以相同方式从外部测量：可以用 [`perf/compare`](perf/compare) 在自己的机器和项目上复现。
+---
 
-## 插件
+## 开源协议与致谢
 
-插件可以添加操作、补全、快速修复、工具窗口、自定义编辑器、主题、文件图标和语言。插件以沙箱化的
-WebAssembly 组件运行；主题、图标主题和语言无需编写代码。
-
-在“设置 › 插件”中安装，或用 `openidea-plugin new` 创建自己的插件：参见
-[编写 OpenIDEA 插件](https://openidea.sh/zh/plugins)。插件 API 目前仍是预览版。
-
-## 社区
-
-- [Discord](https://discord.gg/AsZqMgxZm)：提问、反馈和版本发布消息。
-- QQ 群（群号 `959996167`），扫码加入：
-
-  <img src=".github/assets/qq-group-qr.png" alt="OpenIDEA QQ 群二维码" width="200">
-
-- 微信群，扫码加入：
-
-  <img src=".github/assets/wechat-group-9.png" alt="微信群二维码" width="200">
-
-- 参与贡献：参见 [CONTRIBUTING.md](CONTRIBUTING.md) 和[贡献者文档](https://openidea.sh/zh/contribute/setup)。
-
-## 赞助
-
-如果 OpenIDEA 帮你节省了时间，可以通过支付宝或微信支付支持它的开发。
-
-<table>
-  <tr>
-    <td align="center"><img src=".github/assets/sponsor-alipay.png" alt="支付宝收款码" width="200"><br>支付宝</td>
-    <td align="center"><img src=".github/assets/sponsor-wechat.png" alt="微信支付收款码" width="200"><br>微信支付</td>
-  </tr>
-</table>
-
-## 许可证
-
-[Apache 2.0](LICENSE)。随附的第三方资源列在 [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) 中。
-
-<sub>与 JetBrains 无关联。IntelliJ IDEA 是 JetBrains s.r.o. 的商标。</sub>
+- 本桌面 IDE 仓库采用 [Apache-2.0](LICENSE) 开源协议发布。
+- 本项目基于开源桌面 IDE [**OpenIDEA**](https://github.com/l0ng-ai/openidea) 二次定制开发，谨向 OpenIDEA 上游作者与贡献者致谢；相关版权与第三方许可声明完整保留于 [NOTICE](NOTICE) 与 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)。
