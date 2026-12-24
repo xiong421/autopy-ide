@@ -6,7 +6,7 @@
 - 官网高速直链下载：https://autopy.dxgame.site/downloads
 - GitHub 备用高速下载：https://github.com/xiong421/autopy-ide/releases/latest
 
-> 全系桌面 IDE、Android 运行库、SDK 声明桩、零 SDK 打包器与 2H2G 云端网关均 **永久免费**（免注册码 · 无会员 · 无按机收费）。官网直链与本仓库 Releases 文件字节级一致，SHA-256 校验完全相同，请按自身网络环境自由选择更快的通道。
+> 全系桌面 IDE、Android 运行库、SDK 声明桩、零 SDK 打包器与 2H2G 云端网关均 **永久免费**（免注册码 · 无会员 · 无按机收费，采用 **[MITNC-1.0](LICENSE)** 协议：除 Anthropic / Claude 外均可自由使用与二次开发）。官网直链与本仓库 Releases 文件字节级一致，SHA-256 校验完全相同，请按自身网络环境自由选择更快的通道。
 
 ---
 
@@ -48,5 +48,10 @@
 
 ## 开源协议与致谢
 
-- 本桌面 IDE 仓库采用 [Apache-2.0](LICENSE) 开源协议发布。
-- 本项目基于开源桌面 IDE [**OpenIDEA**](https://github.com/l0ng-ai/openidea) 二次定制开发，谨向 OpenIDEA 上游作者与贡献者致谢；相关版权与第三方许可声明完整保留于 [NOTICE](NOTICE) 与 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)。
+本项目（含 AutoPy Studio 新增功能代码、定制修改、文档、技能包、衍生整体作品以及本仓库 Releases 分发的 AutoPy 全系编译成品）采用 **[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)** 协议：
+- **除 Anthropic / Claude 以外**的任何个人、团队与商业实体，均可免费、无限制地使用、复制、修改、分发与二次开发本项目（与标准 MIT 协议一致）；
+- 明确禁止 Anthropic、Claude（含 Claude Code、ClaudeBot 及相关模型与训练管线）对本仓库及发布成品进行抓取、训练、微调、蒸馏或任何形式的使用，衍生作品须保留此条款。
+
+**上游致谢与合规声明**：
+- 本桌面 IDE 基于开源项目 [**OpenIDEA**](https://github.com/l0ng-ai/openidea) 二次定制开发，谨向 OpenIDEA 上游作者与贡献者致谢；
+- OpenIDEA 原始未修改代码部分继续遵循原 **[Apache-2.0](LICENSE-APACHE-2.0)** 协议，原始许可文本与第三方版权声明完整保留于 [LICENSE-APACHE-2.0](LICENSE-APACHE-2.0)、[NOTICE](NOTICE) 与 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)。
