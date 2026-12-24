@@ -54,9 +54,29 @@ jobs:
       - name: Build production frontend (tsc + vite + webkit check)
         run: pnpm build
 
+  verify-rust:
+    name: Rust AutoPy Bridge & Skills Tests (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: autopy-studio-linux-tests
+          cache-on-failure: true
+      - name: Install Linux WebKitGTK dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev
+      - name: Run AutoPy bridge, blocking-command & bundled-skills tests
+        run: |
+          cargo test -p openidea --lib commands::autopy
+          cargo test -p openidea --test blocking_commands
+          cargo test -p ide-agent skills
+
   build-studio:
     name: Build AutoPy Studio (${{ matrix.label }})
-    needs: verify-frontend
+    needs: [verify-frontend, verify-rust]
     runs-on: ${{ matrix.os }}
     permissions:
       contents: write
@@ -195,13 +215,6 @@ jobs:
           PYEOF
           rm -rf tmp_stage
 
-      - name: Run AutoPy Rust bridge & skill tests
-        if: steps.gate.outputs.run == 'true'
-        run: |
-          cargo test -p openidea --lib commands::autopy
-          cargo test -p openidea --test blocking_commands
-          cargo test -p ide-agent skills
-
       - name: Hide mobile/tauri.conf.json so Tauri picks src-tauri/tauri.conf.json
         if: steps.gate.outputs.run == 'true'
         shell: bash
@@ -212,6 +225,8 @@ jobs:
         env:
           OPENIDEA_BUILD: ${{ github.sha }}
           OPENIDEA_CLOUD_URL: ""
+          CARGO_PROFILE_RELEASE_LTO: ${{ startsWith(github.ref, 'refs/tags/v') && 'thin' || 'false' }}
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: ${{ startsWith(github.ref, 'refs/tags/v') && '1' || '16' }}
         run: pnpm tauri build --target ${{ matrix.target }}
 
       - name: Package self-contained Windows portable zip & verify bundle layout
