@@ -2,7 +2,7 @@
  * AutoPy 离线中文 API 文档面板：加载安装包内置 `autopy-docs/` 14 模块文档，支持中文检索与代码块一键插入编辑器。
  */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { autopyApi, type DocsIndex } from "./client";
+import { autopyApi, type DocsIndex, type DocsIndexGroup } from "./client";
 import { copySnippet, insertSnippetToEditor } from "./store";
 import styles from "./AutoPy.module.css";
 
@@ -142,7 +142,7 @@ export function DocsPanel() {
 
   const groups = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const rawGroups =
+    const rawGroups: DocsIndexGroup[] =
       index?.groups ??
       (index?.docs ? [{ id: "all", title: "全部文档", items: index.docs }] : []);
     if (!q) return rawGroups;

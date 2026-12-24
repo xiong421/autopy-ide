@@ -14,21 +14,30 @@ import {
   registerTitleItem,
   registerToolWindow,
   toolWindowService,
+  type EditorInput,
 } from "@/workbench/contributions";
 import { autopyApi } from "./client";
 import { AutoPyTitleBarWidget } from "./DeviceRunPanel";
 import { useAutoPy } from "./store";
 
-const LazyRunPanel = lazyComponent(() => import("./DeviceRunPanel").then((m) => m.DeviceRunPanel));
-const LazyVisionSide = lazyComponent(() =>
-  import("./VisionLabPanel").then((m) => ({ default: () => <m.VisionLabPanel inEditor={false} /> })),
+const LazyRunPanel = lazyComponent<{ id: string }>(() =>
+  import("./DeviceRunPanel").then((m) => m.DeviceRunPanel),
 );
-const LazyVisionEditor = lazyComponent(() =>
-  import("./VisionLabPanel").then((m) => ({ default: () => <m.VisionLabPanel inEditor={true} /> })),
+const LazyVisionSide = lazyComponent<{ id: string }>(() =>
+  import("./VisionLabPanel").then((m) => () => <m.VisionLabPanel inEditor={false} />),
 );
-const LazyInspector = lazyComponent(() => import("./UiTreeInspectorPanel").then((m) => m.UiTreeInspectorPanel));
-const LazyPackPanel = lazyComponent(() => import("./PackWizardPanel").then((m) => m.PackWizardPanel));
-const LazyDocsPanel = lazyComponent(() => import("./DocsPanel").then((m) => m.DocsPanel));
+const LazyVisionEditor = lazyComponent<{ input: EditorInput }>(() =>
+  import("./VisionLabPanel").then((m) => () => <m.VisionLabPanel inEditor={true} />),
+);
+const LazyInspector = lazyComponent<{ id: string }>(() =>
+  import("./UiTreeInspectorPanel").then((m) => m.UiTreeInspectorPanel),
+);
+const LazyPackPanel = lazyComponent<{ id: string }>(() =>
+  import("./PackWizardPanel").then((m) => m.PackWizardPanel),
+);
+const LazyDocsPanel = lazyComponent<{ id: string }>(() =>
+  import("./DocsPanel").then((m) => m.DocsPanel),
+);
 
 async function createNewAutoPyProject() {
   const chosen = await openDialog({
