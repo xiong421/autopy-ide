@@ -75,9 +75,9 @@ jobs:
           cargo test -p ide-agent skills
 
   build-studio:
-    name: Build AutoPy Studio (${{ matrix.label }})
+    name: Build AutoPy Studio (windows-x86_64)
     needs: [verify-frontend, verify-rust]
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
     permissions:
       contents: write
     strategy:
@@ -90,18 +90,6 @@ jobs:
             toolchain_asset: autopy-toolchain-windows-x86_64.zip
             pt_url: https://dl.google.com/android/repository/platform-tools-latest-windows.zip
             always_run: true
-          - label: macos-aarch64
-            os: macos-latest
-            target: aarch64-apple-darwin
-            toolchain_asset: autopy-toolchain-macos-aarch64.zip
-            pt_url: https://dl.google.com/android/repository/platform-tools-latest-darwin.zip
-            always_run: false
-          - label: linux-x86_64
-            os: ubuntu-22.04
-            target: x86_64-unknown-linux-gnu
-            toolchain_asset: autopy-toolchain-linux-x86_64.zip
-            pt_url: https://dl.google.com/android/repository/platform-tools-latest-linux.zip
-            always_run: false
     steps:
       - name: Skip non-Windows targets on non-tag push unless all_platforms=true
         id: gate
