@@ -4,7 +4,7 @@
       {
         "label": "main",
         "create": false,
-        "title": "OpenIDEA",
+        "title": "AutoPy Studio",
         "width": 1440,
         "height": 900,
         "center": true,
@@ -19,11 +19,14 @@
   "bundle": {
     "windows": {
       "wix": {
+        "language": "zh-CN",
         "fragmentPaths": ["windows/update-relaunch.wxs"],
         "componentGroupRefs": ["OpenIdeaUpdateRelaunch"]
       },
       "nsis": {
         "installMode": "both",
+        "languages": ["SimpChinese", "English"],
+        "displayLanguageSelector": true,
         "template": "windows/installer.nsi",
         "installerIcon": "icons/icon.ico",
         "uninstallerIcon": "icons/icon.ico"

@@ -416,7 +416,7 @@ Function ContextMenuPage
     Abort
   ${EndIf}
 
-  !insertmacro MUI_HEADER_TEXT "Explorer integration" "Choose how ${PRODUCTNAME} appears in the Windows Explorer context menu."
+  !insertmacro MUI_HEADER_TEXT "$(contextMenuHeader)" "$(contextMenuSubHeader)"
 
   nsDialogs::Create 1018
   Pop $0
@@ -425,10 +425,10 @@ Function ContextMenuPage
   ${EndIf}
   ${IfThen} $(^RTL) = 1 ${|} nsDialogs::SetRTL $(^RTL) ${|}
 
-  ${NSD_CreateLabel} 0 0 100% 26u "Add an $\"Open with ${PRODUCTNAME}$\" entry to the context menu of files, folders and the empty space inside a folder."
+  ${NSD_CreateLabel} 0 0 100% 26u "$(contextMenuDesc)"
   Pop $0
 
-  ${NSD_CreateCheckbox} 0 34u 100% 12u "Add $\"Open with ${PRODUCTNAME}$\" to the Explorer context menu"
+  ${NSD_CreateCheckbox} 0 34u 100% 12u "$(contextMenuCheckbox)"
   Pop $ContextMenuCheckbox
   ${If} $ContextMenuState = 1
     ${NSD_Check} $ContextMenuCheckbox
@@ -527,6 +527,18 @@ FunctionEnd
   !include "{{this}}"
 {{/each}}
 
+LangString contextMenuHeader ${LANG_ENGLISH} "Explorer integration"
+LangString contextMenuSubHeader ${LANG_ENGLISH} "Choose how ${PRODUCTNAME} appears in the Windows Explorer context menu."
+LangString contextMenuDesc ${LANG_ENGLISH} "Add an $\"Open with ${PRODUCTNAME}$\" entry to the context menu of files, folders and the empty space inside a folder."
+LangString contextMenuCheckbox ${LANG_ENGLISH} "Add $\"Open with ${PRODUCTNAME}$\" to the Explorer context menu"
+LangString openWithProduct ${LANG_ENGLISH} "Open with ${PRODUCTNAME}"
+
+LangString contextMenuHeader ${LANG_SIMPCHINESE} "资源管理器右键集成"
+LangString contextMenuSubHeader ${LANG_SIMPCHINESE} "选择是否在 Windows 资源管理器右键菜单中添加 ${PRODUCTNAME} 快捷入口。"
+LangString contextMenuDesc ${LANG_SIMPCHINESE} "在文件、文件夹以及文件夹空白处的右键菜单中添加「使用 ${PRODUCTNAME} 打开」选项。"
+LangString contextMenuCheckbox ${LANG_SIMPCHINESE} "将「使用 ${PRODUCTNAME} 打开」添加到资源管理器右键菜单"
+LangString openWithProduct ${LANG_SIMPCHINESE} "使用 ${PRODUCTNAME} 打开"
+
 Function .onInit
   ${GetOptions} $CMDLINE "/P" $PassiveMode
   ${IfNot} ${Errors}
@@ -544,7 +556,10 @@ Function .onInit
   ${EndIf}
 
   !if "${DISPLAYLANGUAGESELECTOR}" == "true"
-    !insertmacro MUI_LANGDLL_DISPLAY
+    ${If} $PassiveMode = 0
+    ${AndIf} $UpdateMode = 0
+      !insertmacro MUI_LANGDLL_DISPLAY
+    ${EndIf}
   !endif
 
   !insertmacro SetContext
@@ -750,14 +765,14 @@ Section Install
 
   ; Register Explorer entries in the installation's registry scope when enabled.
   ${If} $ContextMenuState = 1
-    WriteRegStr SHCTX "Software\Classes\Directory\shell\OpenIDEA" "" "Open with ${PRODUCTNAME}"
+    WriteRegStr SHCTX "Software\Classes\Directory\shell\OpenIDEA" "" "$(openWithProduct)"
     WriteRegStr SHCTX "Software\Classes\Directory\shell\OpenIDEA" "Icon" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\",0"
     WriteRegStr SHCTX "Software\Classes\Directory\shell\OpenIDEA\command" "" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\" $\"%1$\""
-    WriteRegStr SHCTX "Software\Classes\*\shell\OpenIDEA" "" "Open with ${PRODUCTNAME}"
+    WriteRegStr SHCTX "Software\Classes\*\shell\OpenIDEA" "" "$(openWithProduct)"
     WriteRegStr SHCTX "Software\Classes\*\shell\OpenIDEA" "Icon" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\",0"
     WriteRegStr SHCTX "Software\Classes\*\shell\OpenIDEA\command" "" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\" $\"%1$\""
     ; Empty space inside an open folder; `%V` is that folder's path.
-    WriteRegStr SHCTX "Software\Classes\Directory\Background\shell\OpenIDEA" "" "Open with ${PRODUCTNAME}"
+    WriteRegStr SHCTX "Software\Classes\Directory\Background\shell\OpenIDEA" "" "$(openWithProduct)"
     WriteRegStr SHCTX "Software\Classes\Directory\Background\shell\OpenIDEA" "Icon" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\",0"
     WriteRegStr SHCTX "Software\Classes\Directory\Background\shell\OpenIDEA\command" "" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\" $\"%V$\""
   ${Else}
